@@ -1,0 +1,16 @@
+{
+  "routes": [
+    { "path": "/", "title": "نظرة عامة" },
+    { "path": "/universities", "title": "الجامعات" },
+    { "path": "/housing", "title": "السكن" },
+    { "path": "/transport", "title": "المواصلات" },
+    { "path": "/deals", "title": "العروض والخصومات" },
+    { "path": "/events", "title": "الأحداث" },
+    { "path": "/benefits", "title": "المنافع" },
+    { "path": "/books", "title": "الكتب والمكتبات" },
+    { "path": "/digital-offers", "title": "العروض الرقمية" },
+    { "path": "/software", "title": "البرامج التعليمية" },
+    { "path": "/users", "title": "المستخدمون والأدوار" },
+    { "path": "/pending-review", "title": "قيد المراجعة" }
+  ]
+}
