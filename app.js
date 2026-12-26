@@ -1,5 +1,3 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
 /* ============================================================
    StudentHub Dashboard
    اتصال مباشر بـ Supabase بالمفتاح العام publishable key.
@@ -10,7 +8,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = 'https://tzdewdqsczyovuzgoans.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GRIqML7w8wW_77Y7ZlNtbg_DzcDWZEQ';
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 /* ---------------- Internationalization (Arabic default / English) ---------------- */
 let lang = (() => { try { const v = localStorage.getItem('studenthub_lang'); return v === 'en' ? 'en' : 'ar'; } catch { return 'ar'; } })();
