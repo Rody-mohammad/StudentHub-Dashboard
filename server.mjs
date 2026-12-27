@@ -12,6 +12,7 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
 };
@@ -23,6 +24,9 @@ const STATIC_FILES = new Map([
   ['/styles.css', 'styles.css'],
   ['/manus-routes.json', 'public/manus-routes.json'],
   ['/assets/images/icon.png', 'assets/images/icon.png'],
+  ['/assets/images/the_logo.webp', 'assets/images/the_logo.webp'],
+  ['/assets/images/DashB_BG.webp', 'assets/images/DashB_BG.webp'],
+  ['/assets/images/Dash_BG_light.webp', 'assets/images/Dash_BG_light.webp'],
 ]);
 
 async function serve(res, relPath) {

@@ -463,6 +463,48 @@ function fmtNum(n) {
   if (n === null || n === undefined) return '—';
   return new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'ar-IQ-u-nu-latn').format(n);
 }
+function updateStatCount(el, key, target) {
+  const previous = statCountAnimations.get(key);
+  if (target === null || target === undefined || !Number.isFinite(Number(target))) {
+    if (previous && previous.frame !== null) cancelAnimationFrame(previous.frame);
+    statCountAnimations.delete(key);
+    el.textContent = fmtNum(null);
+    return;
+  }
+
+  const value = Number(target);
+  if (previous && previous.target === value && previous.frame !== null) {
+    previous.el = el;
+    el.textContent = fmtNum(previous.value);
+    return;
+  }
+  if (previous && previous.frame !== null) cancelAnimationFrame(previous.frame);
+
+  const start = previous && previous.value;
+  if (!Number.isFinite(start) || start === value) {
+    statCountAnimations.set(key, { value, target: value, frame: null, el });
+    el.textContent = fmtNum(value);
+    return;
+  }
+
+  const animation = { value: start, target: value, start, startedAt: performance.now(), frame: null, el };
+  const step = (now) => {
+    const progress = Math.min((now - animation.startedAt) / 650, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    animation.value = Math.round(animation.start + (animation.target - animation.start) * eased);
+    animation.el.textContent = fmtNum(animation.value);
+
+    if (progress < 1) animation.frame = requestAnimationFrame(step);
+    else {
+      animation.value = animation.target;
+      animation.frame = null;
+      animation.el.textContent = fmtNum(animation.target);
+    }
+  };
+
+  statCountAnimations.set(key, animation);
+  animation.frame = requestAnimationFrame(step);
+}
 function toast(msg, type = 'success') {
   const root = $('#toastRoot');
   const el = document.createElement('div');
@@ -712,6 +754,7 @@ const state = {
   profile: null,       // { role, full_name, email }
   connected: false,
 };
+const statCountAnimations = new Map();
 
 /* ---------------- Routing ---------------- */
 function routeFromHash() {
@@ -946,7 +989,7 @@ function renderOverview() {
     }
     return `<button class="stat-card${dim}" data-go="${k}">
       <span class="stat-icon">${s.icon}</span>
-      <span class="stat-num">${n === null || n === undefined ? '—' : fmtNum(n)}</span>
+      <span class="stat-num" data-stat-key="${k}" data-stat-value="${n ?? ''}">${n === null || n === undefined ? '—' : fmtNum(n)}</span>
       <span class="stat-label">${esc(t(s.title))}</span>
       <span class="stat-hint">${esc(hint)}</span>
       ${updatedHtml}
@@ -960,7 +1003,7 @@ function renderOverview() {
     : (pending === 0 ? t('لا عناصر معلّقة') : tTpl('{n} عناصر بانتظار المراجعة', { n: fmtNum(pending) }));
   const pendingCard = `<button class="stat-card pending" data-go="pending-review" title="${esc(t('مسودات غير منشورة بانتظار المراجعة'))}">
       <span class="stat-icon">${I.pending}</span>
-      <span class="stat-num">${pendingNum}</span>
+      <span class="stat-num" data-stat-key="pending" data-stat-value="${pending ?? ''}">${pendingNum}</span>
       <span class="stat-label">${esc(t('قيد المراجعة'))}</span>
       <span class="stat-hint">${esc(pendingHint)}</span>
     </button>`;
@@ -988,6 +1031,11 @@ function renderOverview() {
       <h2>${t('كيف تصل التعديلات إلى التطبيق؟')}</h2>
       <p>${t('عند حفظ أي عنصر وهو «منشور» و«مفعّل» يظهر مباشرة في تطبيق StudentHub عند فتحه، لأن التطبيق يقرأ من نفس قاعدة Supabase. العناصر غير المنشورة تبقى مسودة هنا فقط ولا تظهر للطلاب.')}</p>
     </section>`;
+
+  c.querySelectorAll('.stat-num[data-stat-key]').forEach((el) => {
+    const rawValue = el.dataset.statValue;
+    updateStatCount(el, el.dataset.statKey, rawValue === '' ? null : Number(rawValue));
+  });
 }
 
 function writeNotice() {
