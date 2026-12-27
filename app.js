@@ -1062,10 +1062,10 @@ async function renderPendingReview() {
       <div class="table-wrap" style="box-shadow:none;border:0;margin-top:10px">
         <table style="min-width:480px"><thead><tr><th>${t('العنوان')}</th><th>${t('الحالة')}</th><th>${t('آخر تحديث')}</th><th>${t('إجراءات')}</th></tr></thead>
         <tbody>${g.rows.map((r) => `<tr>
-          <td><div class="row-title">${esc(g.sec.titleField(r) || r.id)}</div><div class="row-meta"><span dir="ltr">${esc(r.id)}</span></div></td>
-          <td>${statusBadge(r)}</td>
-          <td><span class="updated-label ${lastUpdatedIsStale(r.updated_at || r.created_at) ? 'warn' : ''}">${I.clock} ${esc(lastUpdatedLabel(r.updated_at || r.created_at))}</span></td>
-          <td><div class="actions"><button class="btn btn-sm" data-pending-edit="${g.k}" data-pending-id="${esc(r.id)}">${I.edit} ${t('تعديل')}</button></div></td>
+          <td data-label="${esc(t('العنوان'))}"><div class="row-title">${esc(g.sec.titleField(r) || r.id)}</div><div class="row-meta"><span dir="ltr">${esc(r.id)}</span></div></td>
+          <td data-label="${esc(t('الحالة'))}">${statusBadge(r)}</td>
+          <td data-label="${esc(t('آخر تحديث'))}"><span class="updated-label ${lastUpdatedIsStale(r.updated_at || r.created_at) ? 'warn' : ''}">${I.clock} ${esc(lastUpdatedLabel(r.updated_at || r.created_at))}</span></td>
+          <td data-label="${esc(t('إجراءات'))}"><div class="actions"><button class="btn btn-sm" data-pending-edit="${g.k}" data-pending-id="${esc(r.id)}">${I.edit} ${t('تعديل')}</button></div></td>
         </tr>`).join('')}</tbody></table>
       </div>
     </div>`).join('')
@@ -1123,11 +1123,11 @@ async function renderUsers() {
       <tbody>${rows.map((r) => {
         const isMe = state.session?.user && r.id === state.session.user.id;
         return `<tr>
-          <td><div class="user-cell"><span class="avatar">${initials(r)}</span><div><div class="row-title">${esc(r.full_name || r.email || r.id)} ${isMe ? `<span class="badge badge-draft">${esc(t('أنت'))}</span>` : ''}</div><div class="row-meta" dir="ltr">${esc(r.email || '')}</div></div></div></td>
-          <td>${writable ? `<select class="role-select" data-profile-role="${esc(r.id)}" ${isMe ? 'disabled' : ''}>${roleOptions(r.role || 'viewer')}</select>` : `<span class="badge ${r.role === 'admin' ? 'badge-pub' : r.role === 'editor' ? 'badge-neutral' : 'badge-draft'}">${esc(r.role === 'admin' ? t('مدير') : r.role === 'editor' ? t('محرر') : t('مشاهد'))}</span>`}</td>
-          <td>${esc(uniName(r.university_id))}</td>
-          <td>${writable ? `<label class="check-chip"><input type="checkbox" data-profile-active="${esc(r.id)}" ${r.is_active !== false ? 'checked' : ''} ${isMe ? 'disabled' : ''} /> ${esc(r.is_active !== false ? t('مفعّل') : t('معطّل'))}</label>` : `<span class="badge ${r.is_active !== false ? 'badge-pub' : 'badge-off'}">${esc(r.is_active !== false ? t('مفعّل') : t('معطّل'))}</span>`}</td>
-          <td><span class="updated-label">${I.clock} ${esc(lastUpdatedLabel(r.updated_at || r.created_at))}</span></td>
+          <td data-label="${esc(t('الاسم'))}"><div class="user-cell"><span class="avatar">${initials(r)}</span><div><div class="row-title">${esc(r.full_name || r.email || r.id)} ${isMe ? `<span class="badge badge-draft">${esc(t('أنت'))}</span>` : ''}</div><div class="row-meta" dir="ltr">${esc(r.email || '')}</div></div></div></td>
+          <td data-label="${esc(t('الدور'))}">${writable ? `<select class="role-select" data-profile-role="${esc(r.id)}" ${isMe ? 'disabled' : ''}>${roleOptions(r.role || 'viewer')}</select>` : `<span class="badge ${r.role === 'admin' ? 'badge-pub' : r.role === 'editor' ? 'badge-neutral' : 'badge-draft'}">${esc(r.role === 'admin' ? t('مدير') : r.role === 'editor' ? t('محرر') : t('مشاهد'))}</span>`}</td>
+          <td data-label="${esc(t('الجامعة المرتبطة'))}">${esc(uniName(r.university_id))}</td>
+          <td data-label="${esc(t('الحالة'))}">${writable ? `<label class="check-chip"><input type="checkbox" data-profile-active="${esc(r.id)}" ${r.is_active !== false ? 'checked' : ''} ${isMe ? 'disabled' : ''} /> ${esc(r.is_active !== false ? t('مفعّل') : t('معطّل'))}</label>` : `<span class="badge ${r.is_active !== false ? 'badge-pub' : 'badge-off'}">${esc(r.is_active !== false ? t('مفعّل') : t('معطّل'))}</span>`}</td>
+          <td data-label="${esc(t('آخر تحديث'))}"><span class="updated-label">${I.clock} ${esc(lastUpdatedLabel(r.updated_at || r.created_at))}</span></td>
         </tr>`;
       }).join('')}</tbody></table>`
       : `<div class="empty"><div class="big">${esc(t('لا توجد عناصر مطابقة'))}</div><div>${esc(t('لا يوجد أعضاء فريق بعد. أنشئ مستخدماً في Supabase Auth ثم أضف صفاً في profiles.'))}</div></div>`}
@@ -1244,11 +1244,11 @@ async function renderSection(key) {
         <tbody>
           ${rows.map((r) => `
           <tr>
-            <td>${thumbFor(key, r)}</td>
-            <td><div class="row-title">${esc(sec.titleField(r) || r.id)}</div><div class="row-meta">${rowMeta(key, r) || `<span dir="ltr">${esc(r.id)}</span>`}</div></td>
-            <td>${statusBadge(r)}</td>
-            <td>${sortOrderOf(r)}</td>
-            <td><div class="actions">
+            <td data-label="">${thumbFor(key, r)}</td>
+            <td data-label="${esc(t('العنوان'))}"><div class="row-title">${esc(sec.titleField(r) || r.id)}</div><div class="row-meta">${rowMeta(key, r) || `<span dir="ltr">${esc(r.id)}</span>`}</div></td>
+            <td data-label="${esc(t('الحالة'))}">${statusBadge(r)}</td>
+            <td data-label="${esc(t('الترتيب'))}">${sortOrderOf(r)}</td>
+            <td data-label="${esc(t('إجراءات'))}"><div class="actions">
               <button class="icon-btn" data-edit="${esc(r.id)}" title="${t('تعديل')}" ${writable ? '' : 'disabled'}>${I.edit}</button>
               <button class="icon-btn danger" data-del="${esc(r.id)}" title="${t('حذف')}" ${writable ? '' : 'disabled'}>${I.trash}</button>
             </div></td>
@@ -1533,6 +1533,25 @@ $('#uniFilter').addEventListener('change', async (e) => {
 $('#themeToggle').addEventListener('click', () => {
   const cur = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
   applyTheme(cur === 'dark' ? 'light' : 'dark');
+});
+
+function setMobileSidebarOpen(open) {
+  document.body.classList.toggle('sidebar-open', open);
+  $('#sidebarToggle').setAttribute('aria-expanded', String(open));
+}
+
+$('#sidebarToggle').addEventListener('click', () => {
+  setMobileSidebarOpen(!document.body.classList.contains('sidebar-open'));
+});
+$('#sidebarBackdrop').addEventListener('click', () => setMobileSidebarOpen(false));
+$('#sideNav').addEventListener('click', (e) => {
+  if (e.target.closest('a')) setMobileSidebarOpen(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') setMobileSidebarOpen(false);
+});
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 1024) setMobileSidebarOpen(false);
 });
 
 /* ---------------- Boot ---------------- */

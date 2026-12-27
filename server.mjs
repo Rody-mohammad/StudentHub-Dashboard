@@ -22,6 +22,7 @@ const STATIC_FILES = new Map([
   ['/index.html', 'index.html'],
   ['/app.js', 'app.js'],
   ['/styles.css', 'styles.css'],
+  ['/assets/js/supabase.js', 'assets/js/supabase.js'],
   ['/manus-routes.json', 'public/manus-routes.json'],
   ['/assets/images/icon.png', 'assets/images/icon.png'],
   ['/assets/images/the_logo.webp', 'assets/images/the_logo.webp'],
